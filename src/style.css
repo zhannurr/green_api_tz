@@ -1,0 +1,42 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #17211b;
+  background: #f3f7f3;
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; min-width: 320px; }
+
+.page-shell { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 48px 0; }
+.header { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; margin-bottom: 28px; }
+.eyebrow { margin: 0 0 10px; color: #168447; font-size: 13px; font-weight: 800; letter-spacing: .12em; }
+h1, h2, p { margin-top: 0; }
+h1 { margin-bottom: 8px; font-size: clamp(28px, 5vw, 42px); letter-spacing: -.04em; }
+h2 { margin-bottom: 22px; font-size: 18px; }
+.subtitle { margin-bottom: 0; color: #66736b; }
+.status-badge { padding: 9px 13px; border: 1px solid #d4e2d7; border-radius: 999px; color: #66736b; background: #fff; font-size: 13px; white-space: nowrap; }
+.layout { display: grid; grid-template-columns: minmax(260px, .8fr) minmax(320px, 1.2fr); gap: 20px; }
+.card { padding: 24px; border: 1px solid #dfe9e1; border-radius: 18px; background: #fff; box-shadow: 0 8px 30px rgba(28, 65, 39, .06); }
+label { display: block; margin-bottom: 16px; color: #526057; font-size: 13px; font-weight: 700; }
+label span { display: block; margin-bottom: 8px; }
+input { width: 100%; padding: 12px 13px; border: 1px solid #d3dfd5; border-radius: 10px; color: inherit; background: #fbfdfb; font: inherit; outline: none; }
+input:focus { border-color: #1a9a50; box-shadow: 0 0 0 3px rgba(26, 154, 80, .12); }
+.button { min-height: 42px; padding: 10px 14px; border: 1px solid #cfe0d3; border-radius: 10px; color: #176a3b; background: #f4faf5; font: inherit; font-weight: 700; cursor: pointer; }
+.button:disabled { cursor: not-allowed; opacity: .55; }
+.button-primary { width: 100%; margin-top: 4px; color: #fff; border-color: #168447; background: #168447; }
+.actions-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.hint { margin: 18px 0 0; color: #7a887e; font-size: 13px; }
+.response-card { margin-top: 20px; }
+.response-heading { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.response-heading span { color: #7a887e; font-size: 12px; }
+pre { min-height: 180px; margin: 0; padding: 16px; overflow: auto; border-radius: 12px; color: #b9e4c5; background: #17211b; font: 13px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; }
+
+@media (max-width: 700px) {
+  .page-shell { padding: 28px 0; }
+  .header { display: block; }
+  .status-badge { display: inline-block; margin-top: 18px; }
+  .layout { grid-template-columns: 1fr; }
+}
+
