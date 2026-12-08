@@ -34,14 +34,14 @@ export function createHandlers({ callApi, fields }) {
       const chatId  = validateField(fields.chatId, normalizeChatId);
       const message = validateField(fields.message, validateMessage);
       const data = await callApi('sendMessage', { chatId, message });
-      return { data, hint: ['ok', 'Сообщение поставлено в очередь на отправку.'] };
+      return { data, hint: ['ok', 'Сообщение отправлено.'] };
     },
 
     async sendFileByUrl() {
       const chatId = validateField(fields.chatIdFile, normalizeChatId);
       const { urlFile, fileName } = validateField(fields.urlFile, parseFileUrl);
       const data = await callApi('sendFileByUrl', { chatId, urlFile, fileName });
-      return { data, hint: ['ok', `Файл «${fileName}» поставлен в очередь на отправку.`] };
+      return { data, hint: ['ok', `Файл «${fileName}» отправлен.`] };
     },
   };
 }
