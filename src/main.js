@@ -101,8 +101,12 @@ async function handleSendMessage() {
 async function handleSendFileByUrl() {
   const chatId  = formatChatId(chatIdFileInput.value);
   const urlFile = urlFileInput.value.trim();
-  if (!urlFile || !/^https?:\/\//i.test(urlFile)) throw new Error('Укажите корректный URL файла.');
-  const fileName = urlFile.split('/').at(-1) || 'file';
+  let parsed;
+  try { parsed = new URL(urlFile); } catch { parsed = null; }
+  if (!parsed || !/^https?:$/.test(parsed.protocol)) throw new Error('Укажите корректный URL файла.');
+  const fileName = decodeURIComponent(parsed.pathname.split('/').pop() || '');
+  if (!/\.[a-z0-9]+$/i.test(fileName)) throw new Error('В ссылке не видно имени файла с расширением (например, horse.png).');
+  if (/\.(html?|php|aspx?|jsp)$/i.test(fileName)) throw new Error('Ссылка ведёт на веб-страницу, а не на файл. Нужна прямая ссылка на файл (например, .png, .jpg, .pdf).');
   return callApi('sendFileByUrl', { chatId, urlFile, fileName });
 }
 
