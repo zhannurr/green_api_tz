@@ -1,51 +1,134 @@
 import './style.css';
 
-const app = document.querySelector('#app');
+document.querySelector('#app').innerHTML = `
+  <div class="layout">
+    <div class="controls">
+      <input id="idInstance"       type="text"     placeholder="idInstance"       autocomplete="off" />
+      <input id="apiTokenInstance" type="password" placeholder="ApiTokenInstance" autocomplete="off" />
 
-app.innerHTML = `
-  <section class="page-shell">
-    <header class="header">
-      <div>
-        <p class="eyebrow">GREEN-API</p>
-        <h1>Управление инстансом</h1>
-        <p class="subtitle">Тестовая консоль для вызова методов API</p>
-      </div>
-      <span class="status-badge">Подключение не проверено</span>
-    </header>
+      <button class="btn" data-method="getSettings">getSettings</button>
+      <button class="btn" data-method="getStateInstance">getStateInstance</button>
 
-    <div class="layout">
-      <section class="card connection-card">
-        <h2>Параметры подключения</h2>
-        <label>
-          <span>idInstance</span>
-          <input id="idInstance" type="text" placeholder="Введите idInstance" autocomplete="off" />
-        </label>
-        <label>
-          <span>ApiTokenInstance</span>
-          <input id="apiTokenInstance" type="password" placeholder="Введите ApiTokenInstance" autocomplete="off" />
-        </label>
-        <button class="button button-primary" type="button" disabled>Проверить подключение</button>
-      </section>
+      <div class="divider"></div>
 
-      <section class="card actions-card">
-        <h2>Методы API</h2>
-        <div class="actions-grid">
-          <button class="button" type="button" disabled>getSettings</button>
-          <button class="button" type="button" disabled>getStateInstance</button>
-          <button class="button" type="button" disabled>sendMessage</button>
-          <button class="button" type="button" disabled>sendFileByUrl</button>
-        </div>
-        <p class="hint">Функциональность методов добавим следующим этапом.</p>
-      </section>
+      <input    id="chatId"  type="text"     placeholder="7777234567" />
+      <textarea id="message" rows="3"        placeholder="Hello World!"></textarea>
+      <button   class="btn"  data-method="sendMessage">sendMessage</button>
+
+      <div class="divider"></div>
+
+      <input id="chatIdFile" type="text" placeholder="7777234567" />
+      <input id="urlFile"    type="text" placeholder="https://my.site.com/img/horse.png" />
+      <button class="btn" data-method="sendFileByUrl">sendFileByUrl</button>
     </div>
 
-    <section class="card response-card">
-      <div class="response-heading">
-        <h2>Ответ API</h2>
-        <span>только для чтения</span>
-      </div>
-      <pre id="response">Здесь появится ответ выбранного метода.</pre>
-    </section>
-  </section>
+    <div class="response-panel">
+      <div class="response-label">Ответ:</div>
+      <pre id="response"></pre>
+    </div>
+  </div>
 `;
 
+const idInstanceInput       = document.querySelector('#idInstance');
+const apiTokenInstanceInput = document.querySelector('#apiTokenInstance');
+const chatIdInput           = document.querySelector('#chatId');
+const chatIdFileInput       = document.querySelector('#chatIdFile');
+const messageInput          = document.querySelector('#message');
+const urlFileInput          = document.querySelector('#urlFile');
+const responseEl            = document.querySelector('#response');
+
+
+function showResponse(data) {
+  responseEl.textContent = typeof data === 'string'
+    ? data
+    : JSON.stringify(data, null, 2);
+}
+
+function formatChatId(value) {
+  const trimmed = value.trim();
+  if (!trimmed) throw new Error('Укажите номер получателя.');
+  if (trimmed.endsWith('@c.us') || trimmed.endsWith('@g.us')) return trimmed;
+  const digits = trimmed.replace(/\D/g, '');
+  if (!digits) throw new Error('Номер должен содержать цифры.');
+  return `${digits}@c.us`;
+}
+
+function setButtonsDisabled(disabled) {
+  document.querySelectorAll('.btn').forEach((btn) => { btn.disabled = disabled; });
+}
+
+const BASE_URL = 'https://api.green-api.com';
+
+async function callApi(method, body = null) {
+  const idInstance       = idInstanceInput.value.trim();
+  const apiTokenInstance = apiTokenInstanceInput.value.trim();
+
+  if (!idInstance || !apiTokenInstance) {
+    throw new Error('Заполните idInstance и ApiTokenInstance.');
+  }
+
+  const url = `${BASE_URL}/waInstance${idInstance}/${method}/${apiTokenInstance}`;
+
+  const options = body
+    ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+    : { method: 'GET' };
+
+  const res  = await fetch(url, options);
+  const text = await res.text();
+  const data = text ? JSON.parse(text) : {};
+
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText}: ${JSON.stringify(data)}`);
+
+  return data;
+}
+
+
+async function handleGetSettings() {
+  return callApi('getSettings');
+}
+
+async function handleGetStateInstance() {
+  return callApi('getStateInstance');
+}
+
+async function handleSendMessage() {
+  const chatId  = formatChatId(chatIdInput.value);
+  const message = messageInput.value.trim();
+  if (!message) throw new Error('Введите текст сообщения.');
+  return callApi('sendMessage', { chatId, message });
+}
+
+async function handleSendFileByUrl() {
+  const chatId  = formatChatId(chatIdFileInput.value);
+  const urlFile = urlFileInput.value.trim();
+  if (!urlFile || !/^https?:\/\//i.test(urlFile)) throw new Error('Укажите корректный URL файла.');
+  const fileName = urlFile.split('/').at(-1) || 'file';
+  return callApi('sendFileByUrl', { chatId, urlFile, fileName });
+}
+
+const methodHandlers = {
+  getSettings:     handleGetSettings,
+  getStateInstance: handleGetStateInstance,
+  sendMessage:     handleSendMessage,
+  sendFileByUrl:   handleSendFileByUrl,
+};
+
+
+async function runMethod(method) {
+  showResponse('Выполняется запрос...');
+  setButtonsDisabled(true);
+
+  try {
+    const data = await methodHandlers[method]();
+    showResponse(data);
+  } catch (error) {
+    showResponse({ error: error.message });
+  } finally {
+    setButtonsDisabled(false);
+  }
+}
+
+
+document.querySelectorAll('.btn[data-method]').forEach((btn) => {
+  btn.addEventListener('click', () => runMethod(btn.dataset.method));
+});
