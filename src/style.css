@@ -1,8 +1,13 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
+:root {
+  --green: #3b9702;
+  --green-dark: #2f7a02;
+}
+
 body {
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
-  background: #f0f2f0;
+  background: #fff url('./assets/products-bg.png') center top / 1920px auto repeat;
   color: #1a1a1a;
   min-width: 320px;
   min-height: 100vh;
@@ -23,6 +28,7 @@ body {
   gap: 0;
   background: #fff;
   border-radius: 16px;
+  border-top: 4px solid var(--green);
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
   overflow: hidden;
 }
@@ -58,9 +64,9 @@ input, textarea {
 }
 
 input:focus, textarea:focus {
-  border-color: #4caf50;
+  border-color: var(--green);
   background: #fff;
-  box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.12);
+  box-shadow: 0 0 0 3px rgba(59, 151, 2, 0.15);
 }
 
 textarea {
@@ -70,25 +76,25 @@ textarea {
 .btn {
   width: 100%;
   padding: 9px 12px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--green);
   border-radius: 8px;
-  background: #fafafa;
+  background: var(--green);
   font: inherit;
   font-size: 13.5px;
-  color: #333;
+  font-weight: 600;
+  color: #fff;
   cursor: pointer;
   text-align: center;
   transition: background 0.12s, border-color 0.12s;
 }
 
 .btn:hover:not(:disabled) {
-  background: #f0f7f0;
-  border-color: #4caf50;
-  color: #2e7d32;
+  background: var(--green-dark);
+  border-color: var(--green-dark);
 }
 
 .btn:active:not(:disabled) {
-  background: #e8f5e9;
+  background: #276502;
 }
 
 .btn:disabled {
